@@ -264,10 +264,18 @@ La réponse est **200 OK** et contient l'`access_token`, le `refresh_token` et l
 
 Un JWT se compose de trois parties séparées par un point : **Header**, **Payload** et **Signature**. Les jetons obtenus sont collés dans [jwt.io](https://jwt.io) pour être décodés.
 
-Pour décoder un jeton sans le coller sur un site externe, le script [`scripts/decode-jwt.py`](scripts/decode-jwt.py) affiche son header et son payload :
+Pour décoder un jeton sans le coller sur un site externe, le script [`scripts/decode_jwt.py`](scripts/decode_jwt.py) affiche son header et son payload :
 
 ```bash
-python scripts/decode-jwt.py <ACCESS_TOKEN>
+python scripts/decode_jwt.py <ACCESS_TOKEN>
+```
+
+En plus du header et du payload, le script affiche un résumé : utilisateur, client, rôles du realm et date d'expiration (avec l'état *valide* ou *expiré*).
+
+Le script est couvert par des tests unitaires (dossier [`tests/`](tests/)), lancés aussi par la CI :
+
+```bash
+python -m unittest discover -s tests -v
 ```
 
 #### Access Token
@@ -490,7 +498,9 @@ Les endpoints peuvent ensuite être protégés par rôle, par exemple avec `@Pre
 │   └── keycloak-oauth2.postman_collection.json # Collection Postman des flux OAuth2
 ├── scripts/
 │   ├── test-oauth2.sh                          # Tests automatisés de bout en bout
-│   └── decode-jwt.py                           # Décodage local d'un JWT
+│   └── decode_jwt.py                           # Décodage local d'un JWT
+├── tests/
+│   └── test_decode_jwt.py                      # Tests unitaires du décodeur JWT
 ├── .github/workflows/
 │   └── ci.yml                                  # CI : lance les tests à chaque push
 └── images/                                     # Captures d'écran des étapes
