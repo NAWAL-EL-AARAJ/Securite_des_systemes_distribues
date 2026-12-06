@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-oauth2:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Valider les fichiers JSON
+        run: |
+          python3 -m json.tool realm/my-realm-realm.json > /dev/null
+          python3 -m json.tool postman/keycloak-oauth2.postman_collection.json > /dev/null
+
+      - name: Démarrer Keycloak avec le realm importé
+        run: docker compose up -d
+
+      - name: Attendre que Keycloak soit prêt
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8080/realms/my-realm/.well-known/openid-configuration > /dev/null && exit 0
+            sleep 3
+          done
+          docker compose logs keycloak
+          exit 1
+
+      - name: Tester les flux OAuth2
+        run: bash scripts/test-oauth2.sh
+
+      - name: Logs en cas d'échec
+        if: failure()
+        run: docker compose logs keycloak

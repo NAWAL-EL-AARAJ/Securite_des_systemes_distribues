@@ -1,0 +1,207 @@
+{
+  "info": {
+    "name": "Keycloak OAuth2 - my-realm",
+    "description": "Tests des flux OAuth2 sur le token endpoint de my-realm. Les valeurs par défaut correspondent au realm importé depuis realm/my-realm-realm.json.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "realm",
+      "value": "my-realm"
+    },
+    {
+      "key": "clientId",
+      "value": "spring-app"
+    },
+    {
+      "key": "clientSecret",
+      "value": "dev-secret-change-me"
+    },
+    {
+      "key": "username",
+      "value": "user1"
+    },
+    {
+      "key": "password",
+      "value": "user1-pass"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "refreshToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 - Password Grant",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('Access et Refresh Token présents', () => {",
+              "  pm.expect(body.access_token).to.be.a('string');",
+              "  pm.expect(body.refresh_token).to.be.a('string');",
+              "});",
+              "pm.collectionVariables.set('accessToken', body.access_token);",
+              "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}"
+            },
+            {
+              "key": "username",
+              "value": "{{username}}"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}"
+            },
+            {
+              "key": "scope",
+              "value": "openid"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "2 - Refresh Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('accessToken', body.access_token);",
+              "pm.collectionVariables.set('refreshToken', body.refresh_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "refresh_token"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}"
+            },
+            {
+              "key": "refresh_token",
+              "value": "{{refreshToken}}"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "3 - Client Credentials",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "pm.test('Pas de Refresh Token pour ce flux', () => pm.expect(pm.response.json().refresh_token).to.be.undefined);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            },
+            {
+              "key": "client_id",
+              "value": "{{clientId}}"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{clientSecret}}"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/token"
+      }
+    },
+    {
+      "name": "4 - UserInfo",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/userinfo",
+        "description": "Nécessite un Access Token obtenu avec scope=openid (requête 1)."
+      }
+    }
+  ]
+}

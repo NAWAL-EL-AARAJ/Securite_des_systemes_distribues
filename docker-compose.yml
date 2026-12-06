@@ -1,0 +1,17 @@
+services:
+  keycloak:
+    image: keycloak/keycloak:26.4
+    container_name: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT:-8080}:8080"
+    volumes:
+      - ./realm:/opt/keycloak/data/import:ro
+      - keycloak-data:/opt/keycloak/data
+
+volumes:
+  keycloak-data:
