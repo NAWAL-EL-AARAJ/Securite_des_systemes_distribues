@@ -219,7 +219,13 @@ Le rôle `admin` de `user1` apparaît dans le claim `realm_access.roles` de l'Ac
 
 ## 10. Tests avec Postman
 
-> Une collection prête à l'emploi est fournie : [`postman/keycloak-oauth2.postman_collection.json`](postman/keycloak-oauth2.postman_collection.json). L'importer dans Postman, renseigner les variables `password` et `clientSecret`, puis lancer les requêtes dans l'ordre. Les jetons sont enregistrés automatiquement et des tests vérifient chaque réponse.
+> Une collection prête à l'emploi est fournie : [`postman/keycloak-oauth2.postman_collection.json`](postman/keycloak-oauth2.postman_collection.json). L'importer dans Postman avec l'environnement [`postman/local.postman_environment.json`](postman/local.postman_environment.json), puis lancer les requêtes dans l'ordre (ou avec le *Collection Runner*). Les valeurs par défaut correspondent au realm importé. Les jetons sont enregistrés automatiquement et des tests vérifient chaque réponse : statut, durée de validité, rôle `admin` de `user1`, client `azp`, compte de service et UserInfo.
+>
+> La collection peut aussi être lancée en ligne de commande avec [Newman](https://github.com/postmanlabs/newman), comme le fait la CI :
+>
+> ```bash
+> npx newman run postman/keycloak-oauth2.postman_collection.json -e postman/local.postman_environment.json
+> ```
 
 Toutes les requêtes ciblent le **token endpoint** du realm :
 
@@ -394,7 +400,7 @@ Le script [`scripts/test-oauth2.sh`](scripts/test-oauth2.sh) rejoue tous les tes
 
 Les variables `BASE_URL`, `REALM`, `CLIENT_ID` et `CLIENT_SECRET` permettent de cibler une autre instance. Le script nécessite `bash`, `curl` et `python3`.
 
-Ces tests tournent aussi automatiquement sur GitHub à chaque push, grâce au workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) : il démarre Keycloak avec Docker Compose, attend que le realm soit disponible puis lance le script.
+Ces tests tournent aussi automatiquement sur GitHub à chaque push, grâce au workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) : il démarre Keycloak avec Docker Compose, attend que le realm soit disponible, lance le script puis exécute la collection Postman avec Newman.
 
 ## 11. Récapitulatif
 
@@ -495,7 +501,8 @@ Les endpoints peuvent ensuite être protégés par rôle, par exemple avec `@Pre
 ├── realm/
 │   └── my-realm-realm.json                     # Realm : client, rôles et utilisateurs
 ├── postman/
-│   └── keycloak-oauth2.postman_collection.json # Collection Postman des flux OAuth2
+│   ├── keycloak-oauth2.postman_collection.json # Collection Postman des flux OAuth2
+│   └── local.postman_environment.json          # Environnement Postman local
 ├── scripts/
 │   ├── test-oauth2.sh                          # Tests automatisés de bout en bout
 │   └── decode_jwt.py                           # Décodage local d'un JWT

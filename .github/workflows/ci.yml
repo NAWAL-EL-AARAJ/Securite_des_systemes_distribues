@@ -43,6 +43,16 @@ jobs:
       - name: Tester les flux OAuth2
         run: bash scripts/test-oauth2.sh
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Exécuter la collection Postman avec Newman
+        run: >
+          npx --yes newman@6 run postman/keycloak-oauth2.postman_collection.json
+          --environment postman/local.postman_environment.json
+          --bail
+
       - name: Logs en cas d'échec
         if: failure()
         run: docker compose logs keycloak

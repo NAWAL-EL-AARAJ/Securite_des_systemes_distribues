@@ -47,12 +47,17 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const jwtPayload = (t) => { let s = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); };",
               "pm.test('Statut 200', () => pm.response.to.have.status(200));",
               "const body = pm.response.json();",
               "pm.test('Access et Refresh Token présents', () => {",
               "  pm.expect(body.access_token).to.be.a('string');",
               "  pm.expect(body.refresh_token).to.be.a('string');",
               "});",
+              "pm.test(\"Durée de l'Access Token : 300 s\", () => pm.expect(body.expires_in).to.eql(300));",
+              "const payload = jwtPayload(body.access_token);",
+              "pm.test('user1 a le rôle admin', () => pm.expect(payload.realm_access.roles).to.include('admin'));",
+              "pm.test('Client autorisé : spring-app', () => pm.expect(payload.azp).to.eql(pm.collectionVariables.get('clientId')));",
               "pm.collectionVariables.set('accessToken', body.access_token);",
               "pm.collectionVariables.set('refreshToken', body.refresh_token);"
             ]
@@ -155,8 +160,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
+              "const jwtPayload = (t) => { let s = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return JSON.parse(decodeURIComponent(escape(atob(s)))); };",
               "pm.test('Statut 200', () => pm.response.to.have.status(200));",
-              "pm.test('Pas de Refresh Token pour ce flux', () => pm.expect(pm.response.json().refresh_token).to.be.undefined);"
+              "pm.test('Pas de Refresh Token pour ce flux', () => pm.expect(pm.response.json().refresh_token).to.be.undefined);",
+              "pm.test('Jeton du compte de service', () => { const p = jwtPayload(pm.response.json().access_token); pm.expect(p.preferred_username).to.eql('service-account-spring-app'); });"
             ]
           }
         }
@@ -201,7 +208,19 @@
         ],
         "url": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/userinfo",
         "description": "Nécessite un Access Token obtenu avec scope=openid (requête 1)."
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut 200', () => pm.response.to.have.status(200));",
+              "pm.test('Utilisateur user1', () => pm.expect(pm.response.json().preferred_username).to.eql('user1'));"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
